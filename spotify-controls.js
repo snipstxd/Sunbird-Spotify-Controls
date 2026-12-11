@@ -1,5 +1,5 @@
 // @description Spotify player above your user panel: cover, song, progress, shuffle/prev/play/next/repeat (like Vencord's SpotifyControls). Controls need Spotify Premium.
-// @version 1.6.4
+// @version 1.6.5
 // @author Snipst
 // @permissions http discord-read discord-write
 "use strict";
@@ -96,7 +96,8 @@
     try {
       res = await spotify("GET", "?additional_types=episode");
     } catch (err) {
-      phoenix.log.error("spotify-controls: " + err);
+      // Right after Discord starts there's no session yet; the next poll retries.
+      if (!/no session/.test(String(err))) phoenix.log.error("spotify-controls: " + err);
       return;
     }
     if (!res || res.status === 204 || !res.ok) {
