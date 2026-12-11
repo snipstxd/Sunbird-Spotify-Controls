@@ -37,6 +37,9 @@ Right-click any message that contains a Spotify link to get:
 | Text width (%) | 100 | Where long names get cut off with "…". Raise it if names are cut too early, lower it if they still run off the edge |
 | Previous restarts the song | On | Previous goes back to the start if the song is past 3 seconds |
 
+### Automatic updates
+This repo is a Sunbird plugin repository. Every push that changes the plugin publishes a new release, and Sunbird offers the update from its plugin catalog.
+
 ## How it works
 The plugin uses the Spotify account you've linked to Discord to get a Spotify access token, the same way Vencord does, so there's nothing to log in to or set up. It then talks to Spotify's Web API directly.
 

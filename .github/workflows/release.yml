@@ -1,0 +1,40 @@
+# On every push to main that changes the plugin, publish a GitHub release with
+# spotify-controls.js and an external.json index. Sunbird reads the latest
+# release's external.json, compares the SHA-256 with your installed copy and
+# offers the update when they differ.
+name: Release plugin
+
+on:
+  push:
+    branches: [main]
+    paths: [spotify-controls.js]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build external.json
+        run: |
+          version=$(sed -n 's|^// @version[[:space:]]*||p' spotify-controls.js | head -n1 | tr -d '\r')
+          description=$(sed -n 's|^// @description[[:space:]]*||p' spotify-controls.js | head -n1 | tr -d '\r')
+          sha=$(sha256sum spotify-controls.js | cut -d' ' -f1)
+          jq -n --arg d "$description" --arg s "$sha" \
+            '[{name: "spotify-controls", description: $d, format: "js", url: "spotify-controls.js", sha256: $s}]' > external.json
+          cat external.json
+          echo "TAG=v${version}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" spotify-controls.js external.json \
+            --title "Spotify Controls $VERSION" \
+            --notes "$(git log -1 --format=%B)" \
+            --latest
